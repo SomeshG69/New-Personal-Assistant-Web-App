@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Assistant</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #f3f4f6;
+            --secondary-bg: #ffffff;
+            --text-color: #333;
+            --primary-color: #4f46e5; /* indigo-600 */
+            --secondary-color: #e5e7eb; /* gray-200 */
+            --danger-color: #ef4444; /* red-500 */
+            --positive-color: #22c55e; /* green-500 */
+            --negative-color: #ef4444; /* red-500 */
+            --border-color: #e5e7eb; /* gray-200 */
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        /* Dark Theme */
+        body.dark-theme {
+            --primary-bg: #1a202c; /* dark gray */
+            --secondary-bg: #2d3748; /* darker gray */
+            --text-color: #e2e8f0; /* light gray */
+            --primary-color: #6366f1; /* indigo-500 */
+            --secondary-color: #4a5568; /* gray-700 */
+            --danger-color: #dc2626; /* red-600 */
+            --positive-color: #10b981; /* emerald-500 */
+            --negative-color: #ef4444; /* red-500 */
+            --border-color: #4a5568; /* gray-700 */
+            --shadow-color: rgba(0, 0, 0, 0.5);
+        }
+
+        /* Vibrant Theme */
+        body.vibrant-theme {
+            --primary-bg: #e0f2fe; /* light blue */
+            --secondary-bg: #ffffff;
+            --text-color: #1f2937; /* dark gray */
+            --primary-color: #06b6d4; /* cyan-500 */
+            --secondary-color: #bfdbfe; /* blue-200 */
+            --danger-color: #f43f5e; /* rose-500 */
+            --positive-color: #10b981; /* emerald-500 */
+            --negative-color: #ef4444; /* red-500 */
+            --border-color: #cbd5e1; /* slate-300 */
+            --shadow-color: rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .card {
+            background-color: var(--secondary-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px var(--shadow-color);
+            padding: 24px;
+            margin-bottom: 24px;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .btn {
+            @apply px-4 py-2 rounded-md font-medium transition duration-200 ease-in-out;
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-color); /* keeping hover same as base for simplicity, could darken */
+            opacity: 0.9;
+        }
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+        }
+        .btn-secondary:hover {
+            background-color: var(--secondary-color); /* could lighten/darken */
+            opacity: 0.9;
+        }
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: var(--danger-color); /* could darken */
+            opacity: 0.9;
+        }
+        input[type="text"], input[type="number"], input[type="date"], input[type="datetime-local"], select, textarea {
+            @apply p-3 rounded-md w-full;
+            border: 1px solid var(--border-color);
+            background-color: var(--primary-bg); /* Use primary-bg for inputs */
+            color: var(--text-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, input[type="date"]:focus, input[type="datetime-local"]:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2); /* Adjusted for theme color */
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            @apply flex items-center justify-between p-3 border-b last:border-b-0;
+            border-color: var(--border-color);
+        }
+        li.completed span {
+            text-decoration: line-through;
+            color: #888; /* fixed color for completion for visibility */
+        }
+        .balance-positive {
+            color: var(--positive-color);
+        }
+        .balance-negative {
+            color: var(--negative-color);
+        }
+        h2 {
+            color: var(--primary-color);
+        }
+        header h1 {
+             color: var(--primary-color);
+        }
+        /* Markdown Styling */
+        .markdown-content h1 { font-size: 1.8em; margin-bottom: 0.5em; border-bottom: 1px solid var(--border-color); padding-bottom: 0.2em; }
+        .markdown-content h2 { font-size: 1.5em; margin-bottom: 0.4em; }
+        .markdown-content p { margin-bottom: 1em; }
+        .markdown-content ul { list-style: disc; margin-left: 20px; }
+        .markdown-content ol { list-style: decimal; margin-left: 20px; }
+        .markdown-content pre { background-color: var(--primary-bg); padding: 10px; border-radius: 6px; overflow-x: auto; font-family: monospace; }
+        .markdown-content code { background-color: var(--primary-bg); padding: 2px 4px; border-radius: 3px; font-family: monospace; }
+        .markdown-content blockquote { border-left: 4px solid var(--border-color); padding-left: 10px; margin: 1em 0; color: #888; }
+        .chart-container {
+            width: 100%;
+            height: 250px; /* Fixed height for consistency */
+            margin-top: 15px;
+            background-color: var(--primary-bg); /* Background for canvas */
+            border-radius: 8px;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center">
+    <header class="w-full bg-white shadow-sm py-4">
+        <div class="container flex justify-between items-center">
+            <h1 class="text-3xl font-bold text-indigo-700">My Personal Assistant</h1>
+            <div class="flex items-center space-x-4">
+                <select id="theme-switcher" class="p-2 rounded-md bg-white border border-gray-300 text-gray-800">
+                    <option value="default-theme">Default Theme</option>
+                    <option value="dark-theme">Dark Mode</option>
+                    <option value="vibrant-theme">Vibrant Theme</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <main class="container grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+        <!-- Dashboard View -->
+        <section id="dashboard" class="card lg:col-span-3">
+            <h2 class="text-2xl font-semibold mb-4">Dashboard Overview</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-4 bg-gray-50 rounded-lg shadow-inner">
+                    <h3 class="text-lg font-medium text-gray-700">Upcoming Tasks</h3>
+                    <ul id="dashboard-upcoming-tasks" class="text-sm mt-2 text-gray-600">
+                        <li>No upcoming tasks.</li>
+                    </ul>
+                </div>
+                <div class="p-4 bg-gray-50 rounded-lg shadow-inner">
+                    <h3 class="text-lg font-medium text-gray-700">Budget Summary</h3>
+                    <p class="text-sm mt-2 text-gray-600">Current Balance: <span id="dashboard-balance" class="font-bold balance-positive">€0.00</span></p>
+                    <p class="text-sm text-gray-600">Monthly Goal: <span id="dashboard-monthly-goal">€0.00</span></p>
+                    <p class="text-sm text-gray-600">Spending this month: <span id="dashboard-monthly-spent">€0.00</span></p>
+                </div>
+                <div class="p-4 bg-gray-50 rounded-lg shadow-inner">
+                    <h3 class="text-lg font-medium text-gray-700">Recent Notes</h3>
+                    <ul id="dashboard-recent-notes" class="text-sm mt-2 text-gray-600">
+                        <li>No recent notes.</li>
+                    </ul>
+                </div>
+                <div class="p-4 bg-gray-50 rounded-lg shadow-inner">
+                    <h3 class="text-lg font-medium text-gray-700">Daily Recommendation</h3>
+                    <p id="daily-recommendation" class="text-sm mt-2 text-gray-600 italic">"Stay hydrated and take short breaks!"</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Task Management -->
+        <section id="task-management" class="card">
+            <h2 class="text-2xl font-semibold mb-4">Task Management</h2>
+            <div class="flex flex-col gap-3 mb-4">
+                <input type="text" id="task-input" placeholder="Task description...">
+                <input type="date" id="task-due-date" title="Due Date">
+                <select id="task-priority" class="p-3 border rounded-md">
+                    <option value="low">Low Priority</option>
+                    <option value="medium" selected>Medium Priority</option>
+                    <option value="high">High Priority</option>
+                </select>
+                <input type="text" id="task-category" placeholder="Category (e.g., Work, Personal)">
+                <select id="task-recurring" class="p-3 border rounded-md">
+                    <option value="none">Not Recurring</option>
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                </select>
+                <div class="flex gap-2">
+                    <button id="add-task-btn" class="btn btn-primary flex-1">Add Task</button>
+                    <button id="apply-suggestion-btn" class="btn btn-secondary flex-1">Apply Priority Suggestion</button>
+                </div>
+            </div>
+            <div class="mb-4">
+                <h3 class="text-lg font-medium">Task Templates</h3>
+                <select id="task-template-select" class="w-full p-2 border rounded-md mt-2">
+                    <option value="">Select a template...</option>
+                    <option value="buy-groceries">Buy Groceries</option>
+                    <option value="pay-bills">Pay Bills</option>
+                    <option value="exercise">Exercise</option>
+                </select>
+                <button id="load-task-template-btn" class="btn btn-secondary w-full mt-2">Load Template</button>
+            </div>
+            <h3 class="text-lg font-medium mb-2">Completion Statistics: <span id="task-completion-stats">0/0 (0%)</span></h3>
+            <ul id="task-list">
+                <!-- Tasks will be loaded here -->
+            </ul>
+            <div class="chart-container">
+                <canvas id="productivity-chart"></canvas>
+            </div>
+        </section>
+
+        <!-- Budget Tracking -->
+        <section id="budget-tracking" class="card">
+            <h2 class="text-2xl font-semibold mb-4">Budget Tracking</h2>
+            <div class="mb-4">
+                <p class="text-lg font-medium">Current Balance: <span id="balance" class="font-bold balance-positive">€0.00</span></p>
+            </div>
+            <div class="flex flex-col gap-3 mb-4">
+                <input type="text" id="transaction-description" placeholder="Description">
+                <input type="number" id="transaction-amount" placeholder="Amount">
+                <input type="text" id="transaction-category" placeholder="Category (e.g., Food, Transport)">
+                <div class="flex gap-2">
+                    <button id="add-income-btn" class="btn btn-primary flex-1">Add Income</button>
+                    <button id="add-expense-btn" class="btn btn-danger flex-1">Add Expense</button>
+                </div>
+            </div>
+            <div class="mb-4">
+                <h3 class="text-lg font-medium mb-2">Monthly Budget Goals</h3>
+                <input type="text" id="budget-goal-category" placeholder="Category for goal">
+                <input type="number" id="budget-goal-amount" placeholder="Goal amount (€)">
+                <button id="set-budget-goal-btn" class="btn btn-primary w-full mt-2">Set Goal</button>
+                <ul id="budget-goals-list" class="mt-2 text-sm">
+                    <!-- Goals will be listed here -->
+                </ul>
+            </div>
+            <div class="mb-4">
+                <h3 class="text-lg font-medium mb-2">Spending Insights</h3>
+                <ul id="spending-insights-list" class="text-sm">
+                    <li>Loading insights...</li>
+                </ul>
+            </div>
+            <div class="mb-4">
+                <h3 class="text-lg font-medium mb-2">Spending Recommendations</h3>
+                <p id="spending-recommendation" class="text-sm italic">"No specific recommendations at this time."</p>
+            </div>
+            <ul id="transaction-list">
+                <!-- Transactions will be loaded here -->
+            </ul>
+            <div class="chart-container">
+                <canvas id="budget-chart"></canvas>
+            </div>
+        </section>
+
+        <!-- Note-taking -->
+        <section id="note-taking" class="card">
+            <h2 class="text-2xl font-semibold mb-4">Note-taking</h2>
+            <input type="text" id="note-title" placeholder="Note Title" class="mb-2">
+            <input type="text" id="note-tags" placeholder="Tags (comma-separated)" class="mb-2">
+            <input type="text" id="note-category" placeholder="Category (e.g., Idea, Meeting)" class="mb-2">
+            <textarea id="note-content" rows="10" placeholder="Write your notes here... (supports basic Markdown)"></textarea>
+            <button id="save-note-btn" class="btn btn-primary w-full mt-4">Save Note</button>
+
+            <div class="mt-4 mb-4">
+                <h3 class="text-lg font-medium mb-2">Note Templates</h3>
+                <select id="note-template-select" class="w-full p-2 border rounded-md mt-2">
+                    <option value="">Select a template...</option>
+                    <option value="meeting-notes">Meeting Notes</option>
+                    <option value="idea-brainstorm">Idea Brainstorm</option>
+                    <option value="daily-journal">Daily Journal</option>
+                </select>
+                <button id="load-note-template-btn" class="btn btn-secondary w-full mt-2">Load Template</button>
+            </div>
+
+            <div class="mt-4 mb-4">
+                <input type="text" id="note-search" placeholder="Search notes...">
+                <ul id="search-results-list" class="mt-2 text-sm">
+                    <!-- Search results will appear here -->
+                </ul>
+            </div>
+
+            <div class="mt-4 mb-4">
+                <h3 class="text-lg font-medium mb-2">Related Notes</h3>
+                <ul id="related-notes-list" class="text-sm">
+                    <li>No related notes.</li>
+                </ul>
+            </div>
+
+            <ul id="note-list" class="mt-4">
+                <!-- Notes will be loaded here -->
+            </ul>
+        </section>
+
+        <!-- Bonus Feature: Habit Tracker -->
+        <section id="habit-tracker" class="card">
+            <h2 class="text-2xl font-semibold mb-4">Habit Tracker</h2>
+            <div class="flex flex-col sm:flex-row gap-2 mb-4">
+                <input type="text" id="habit-input" placeholder="Add a new habit..." class="flex-grow">
+                <button id="add-habit-btn" class="btn btn-primary w-full sm:w-auto">Add Habit</button>
+            </div>
+            <ul id="habit-list">
+                <!-- Habits will be loaded here -->
+            </ul>
+        </section>
+    </main>
+
+    <script>
+        // --- Utility Functions for Local Storage ---
+        /**
+         * Saves data to localStorage.
+         * @param {string} key - The key under which to store the data.
+         * @param {any} data - The data to store.
+         */
+        function saveData(key, data) {
+            try {
+                localStorage.setItem(key, JSON.stringify(data));
+            } catch (error) {
+                console.error(`Error saving data for key "${key}":`, error);
+            }
+        }
+
+        /**
+         * Loads data from localStorage.
+         * @param {string} key - The key from which to load the data.
+         * @param {any} defaultValue - The default value to return if data is not found or parsing fails.
+         * @returns {any} The loaded data or the default value.
+         */
+        function loadData(key, defaultValue) {
+            try {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : defaultValue;
+            } catch (error) {
+                console.error(`Error loading data for key "${key}":`, error);
+                return defaultValue;
+            }
+        }
+
+        // --- Theme Customization ---
+        const themeSwitcher = document.getElementById('theme-switcher');
+
+        /**
+         * Applies the selected theme to the body.
+         * @param {string} themeName - The class name of the theme (e.g., 'dark-theme', 'vibrant-theme').
+         */
+        function applyTheme(themeName) {
+            document.body.className = ''; // Clear existing themes
+            if (themeName !== 'default-theme') {
+                document.body.classList.add(themeName);
+            }
+            saveData('themePreference', themeName);
+        }
+
+        // Load theme preference on initial app load
+        const savedTheme = loadData('themePreference', 'default-theme');
+        applyTheme(savedTheme);
+        themeSwitcher.value = savedTheme; // Set dropdown to current theme
+
+        themeSwitcher.addEventListener('change', (e) => {
+            applyTheme(e.target.value);
+        });
+
+        // --- Dashboard Module ---
+        const dashboardUpcomingTasksList = document.getElementById('dashboard-upcoming-tasks');
+        const dashboardBalanceSpan = document.getElementById('dashboard-balance');
+        const dashboardMonthlyGoalSpan = document.getElementById('dashboard-monthly-goal');
+        const dashboardMonthlySpentSpan = document.getElementById('dashboard-monthly-spent');
+        const dashboardRecentNotesList = document.getElementById('dashboard-recent-notes');
+        const dailyRecommendation = document.getElementById('daily-recommendation');
+
+        /**
+         * Renders the dashboard summary.
+         */
+        function renderDashboard() {
+            // Upcoming Tasks
+            const now = new Date();
+            const upcomingTasks = tasks
+                .filter(task => !task.completed && task.dueDate && new Date(task.dueDate) > now)
+                .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate))
+                .slice(0, 5); // Show top 5 upcoming tasks
+
+            dashboardUpcomingTasksList.innerHTML = '';
+            if (upcomingTasks.length === 0) {
+                dashboardUpcomingTasksList.innerHTML = '<li>No upcoming tasks.</li>';
+            } else {
+                upcomingTasks.forEach(task => {
+                    const li = document.createElement('li');
+                    const dueDate = task.dueDate ? new Date(task.dueDate).toLocaleDateString() : 'No date';
+                    li.textContent = `${task.text} (Due: ${dueDate}, Priority: ${task.priority})`;
+                    dashboardUpcomingTasksList.appendChild(li);
+                });
+            }
+
+            // Budget Summary
+            const currentBalance = calculateBalance();
+            dashboardBalanceSpan.textContent = `€${currentBalance.toFixed(2)}`;
+            dashboardBalanceSpan.className = `font-bold ${currentBalance >= 0 ? 'balance-positive' : 'balance-negative'}`;
+
+            const monthlyGoals = loadData('budgetGoals', {});
+            const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
+            let totalMonthlyGoal = 0;
+            let totalMonthlySpent = 0;
+
+            Object.values(monthlyGoals).forEach(goal => {
+                totalMonthlyGoal += parseFloat(goal.amount);
+            });
+
+            transactions.forEach(t => {
+                const transactionMonth = new Date(t.timestamp).toISOString().slice(0, 7);
+                if (transactionMonth === currentMonth && t.amount < 0) { // Only count expenses
+                    totalMonthlySpent += Math.abs(t.amount);
+                }
+            });
+
+            dashboardMonthlyGoalSpan.textContent = `€${totalMonthlyGoal.toFixed(2)}`;
+            dashboardMonthlySpentSpan.textContent = `€${totalMonthlySpent.toFixed(2)}`;
+
+
+            // Recent Notes (show latest 3)
+            dashboardRecentNotesList.innerHTML = '';
+            const recentNotes = notes.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 3);
+            if (recentNotes.length === 0) {
+                dashboardRecentNotesList.innerHTML = '<li>No recent notes.</li>';
+            } else {
+                recentNotes.forEach(note => {
+                    const li = document.createElement('li');
+                    li.textContent = `${note.title || 'Untitled Note'} (${new Date(note.timestamp).toLocaleDateString()})`;
+                    dashboardRecentNotesList.appendChild(li);
+                });
+            }
+
+            // Daily Recommendation (simple rotation)
+            const recommendations = [
+                "Take a 15-minute break to recharge!",
+                "Review your top 3 tasks for today.",
+                "Check your budget and identify one saving opportunity.",
+                "Write down one new idea in your notes.",
+                "Complete one small habit today to build momentum."
+            ];
+            const todayIndex = new Date().getDate() % recommendations.length;
+            dailyRecommendation.textContent = recommendations[todayIndex];
+        }
+
+
+        // --- Task Management ---
+        const taskInput = document.getElementById('task-input');
+        const taskDueDateInput = document.getElementById('task-due-date');
+        const taskPriorityInput = document.getElementById('task-priority');
+        const taskCategoryInput = document.getElementById('task-category');
+        const taskRecurringInput = document.getElementById('task-recurring');
+        const addTaskBtn = document.getElementById('add-task-btn');
+        const applySuggestionBtn = document.getElementById('apply-suggestion-btn');
+        const taskTemplateSelect = document.getElementById('task-template-select');
+        const loadTaskTemplateBtn = document.getElementById('load-task-template-btn');
+        const taskCompletionStatsSpan = document.getElementById('task-completion-stats');
+        const taskList = document.getElementById('task-list');
+        const productivityChartCanvas = document.getElementById('productivity-chart');
+        const productivityChartCtx = productivityChartCanvas.getContext('2d');
+
+        let tasks = []; // Array to store task objects
+
+        const taskTemplates = {
+            'buy-groceries': {
+                text: 'Buy groceries',
+                dueDate: '',
+                priority: 'medium',
+                category: 'Personal',
+                recurring: 'weekly'
+            },
+            'pay-bills': {
+                text: 'Pay monthly bills',
+                dueDate: '', // Will need to be set dynamically for current month
+                priority: 'high',
+                category: 'Financial',
+                recurring: 'monthly'
+            },
+            'exercise': {
+                text: 'Daily exercise',
+                dueDate: '',
+                priority: 'low',
+                category: 'Health',
+                recurring: 'daily'
+            }
+        };
+
+        /**
+         * Renders the tasks list in the UI.
+         */
+        function renderTasks() {
+            taskList.innerHTML = ''; // Clear existing tasks
+            if (tasks.length === 0) {
+                const li = document.createElement('li');
+                li.className = 'text-gray-500 italic text-center';
+                li.textContent = 'No tasks yet. Add one above!';
+                taskList.appendChild(li);
+            }
+
+            tasks.forEach((task, index) => {
+                const li = document.createElement('li');
+                const dueDateText = task.dueDate ? `(Due: ${new Date(task.dueDate).toLocaleDateString()})` : '';
+                const priorityClass = {
+                    'low': 'text-green-600',
+                    'medium': 'text-yellow-600',
+                    'high': 'text-red-600'
+                }[task.priority] || '';
+
+                li.className = `flex flex-wrap items-center justify-between p-3 border-b border-gray-200 last:border-b-0 ${task.completed ? 'completed' : ''}`;
+                li.innerHTML = `
+                    <div class="flex-grow mr-4">
+                        <span class="block text-lg font-medium">${task.text}</span>
+                        <span class="block text-sm text-gray-500 ${priorityClass}">${task.priority} Priority ${dueDateText}</span>
+                        <span class="block text-xs text-gray-400">Category: ${task.category || 'N/A'} | Recurring: ${task.recurring || 'None'}</span>
+                    </div>
+                    <div class="flex space-x-2 mt-2 sm:mt-0">
+                        <button class="btn btn-secondary text-sm toggle-task-btn" data-index="${index}">
+                            ${task.completed ? 'Undo' : 'Complete'}
+                        </button>
+                        <button class="btn btn-danger text-sm delete-task-btn" data-index="${index}">Delete</button>
+                    </div>
+                `;
+                taskList.appendChild(li);
+            });
+            updateTaskCompletionStats();
+            drawProductivityChart();
+            renderDashboard(); // Update dashboard after tasks change
+        }
+
+        /**
+         * Adds a new task to the tasks array and saves it to localStorage.
+         */
+        function addTask() {
+            const taskText = taskInput.value.trim();
+            const dueDate = taskDueDateInput.value;
+            const priority = taskPriorityInput.value;
+            const category = taskCategoryInput.value.trim();
+            const recurring = taskRecurringInput.value;
+
+            if (taskText) {
+                const newTask = {
+                    id: Date.now(), // Unique ID for each task
+                    text: taskText,
+                    completed: false,
+                    dueDate: dueDate || null,
+                    priority: priority,
+                    category: category,
+                    recurring: recurring,
+                    createdAt: new Date().toISOString(),
+                    completedDates: [] // For tracking recurring completions
+                };
+                tasks.push(newTask);
+                saveData('tasks', tasks);
+                renderTasks();
+                // Clear input fields
+                taskInput.value = '';
+                taskDueDateInput.value = '';
+                taskPriorityInput.value = 'medium';
+                taskCategoryInput.value = '';
+                taskRecurringInput.value = 'none';
+            }
+        }
+
+        /**
+         * Toggles the completion status of a task.
+         * For recurring tasks, it marks completion for today.
+         * @param {number} index - The index of the task to toggle.
+         */
+        function toggleTaskCompletion(index) {
+            if (tasks[index]) {
+                const task = tasks[index];
+                const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+
+                if (task.recurring !== 'none') {
+                    // For recurring tasks, manage completedDates array
+                    if (task.completedDates.includes(today)) {
+                        task.completedDates = task.completedDates.filter(d => d !== today);
+                        task.completed = false; // A recurring task is only "completed" for today if marked
+                    } else {
+                        task.completedDates.push(today);
+                        task.completed = true; // Mark as completed for today
+                    }
+                } else {
+                    task.completed = !task.completed;
+                    if (task.completed) {
+                        task.completedDates.push(today); // Record completion date for non-recurring
+                    } else {
+                        task.completedDates = task.completedDates.filter(d => d !== today);
+                    }
+                }
+
+                saveData('tasks', tasks);
+                renderTasks();
+            }
+        }
+
+        /**
+         * Deletes a task from the tasks array.
+         * @param {number} index - The index of the task to delete.
+         */
+        function deleteTask(index) {
+            if (tasks[index]) {
+                tasks.splice(index, 1); // Remove 1 element at the given index
+                saveData('tasks', tasks);
+                renderTasks();
+            }
+        }
+
+        /**
+         * Loads a task template into the input fields.
+         */
+        function loadTaskTemplate() {
+            const templateKey = taskTemplateSelect.value;
+            if (templateKey && taskTemplates[templateKey]) {
+                const template = { ...taskTemplates[templateKey] }; // Clone to avoid modifying original
+
+                // Adjust due date for recurring tasks if applicable
+                if (template.recurring === 'monthly' && templateKey === 'pay-bills') {
+                    const today = new Date();
+                    let nextBillDate = new Date(today.getFullYear(), today.getMonth(), 25); // Assume 25th for bills
+                    if (today.getDate() > 25) { // If past 25th, set for next month
+                        nextBillDate.setMonth(nextBillDate.getMonth() + 1);
+                    }
+                    template.dueDate = nextBillDate.toISOString().slice(0, 10);
+                } else if (template.recurring === 'daily' || template.recurring === 'weekly') {
+                    template.dueDate = new Date().toISOString().slice(0, 10); // Set to today for daily/weekly
+                }
+
+
+                taskInput.value = template.text;
+                taskDueDateInput.value = template.dueDate;
+                taskPriorityInput.value = template.priority;
+                taskCategoryInput.value = template.category;
+                taskRecurringInput.value = template.recurring;
+            }
+        }
+
+        /**
+         * Updates the task completion statistics.
+         */
+        function updateTaskCompletionStats() {
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(task => task.completed).length; // Only counts current completion status
+            const percentage = totalTasks > 0 ? ((completedTasks / totalTasks) * 100).toFixed(0) : 0;
+            taskCompletionStatsSpan.textContent = `${completedTasks}/${totalTasks} (${percentage}%)`;
+        }
+
+        /**
+         * Recommends task priority based on due date.
+         * Sets the recommended priority to the task priority input.
+         */
+        function recommendTaskPriority() {
+            const dueDate = taskDueDateInput.value;
+            if (dueDate) {
+                const now = new Date();
+                const due = new Date(dueDate);
+                const diffTime = Math.abs(due - now);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                if (diffDays <= 3 && due >= now) {
+                    taskPriorityInput.value = 'high';
+                } else if (diffDays <= 7 && due >= now) {
+                    taskPriorityInput.value = 'medium';
+                } else {
+                    taskPriorityInput.value = 'low';
+                }
+            } else {
+                taskPriorityInput.value = 'medium'; // Default if no due date
+            }
+        }
+
+        /**
+         * Draws the productivity chart (tasks completed per day).
+         */
+        function drawProductivityChart() {
+            const days = 7;
+            const completionData = Array(days).fill(0); // For last 7 days including today
+            const labels = [];
+
+            for (let i = 0; i < days; i++) {
+                const d = new Date();
+                d.setDate(d.getDate() - (days - 1 - i));
+                const dateString = d.toISOString().slice(0, 10);
+                labels.push(d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+
+                tasks.forEach(task => {
+                    if (task.completedDates && task.completedDates.includes(dateString)) {
+                        completionData[i]++;
+                    }
+                });
+            }
+
+            productivityChartCtx.clearRect(0, 0, productivityChartCanvas.width, productivityChartCanvas.height);
+            // Dynamic canvas sizing for responsiveness
+            const chartContainer = productivityChartCanvas.parentElement;
+            productivityChartCanvas.width = chartContainer.clientWidth;
+            productivityChartCanvas.height = chartContainer.clientHeight; // Use container height
+
+            const padding = 30;
+            const chartWidth = productivityChartCanvas.width - 2 * padding;
+            const chartHeight = productivityChartCanvas.height - 2 * padding;
+            const barWidth = chartWidth / (days * 1.5); // Adjust for spacing
+            const maxVal = Math.max(...completionData, 1); // Ensure at least 1 for scaling
+
+            // Draw bars
+            for (let i = 0; i < days; i++) {
+                const barHeight = (completionData[i] / maxVal) * chartHeight;
+                const x = padding + i * (chartWidth / days) + (chartWidth / days - barWidth) / 2; // Center bars
+                const y = productivityChartCanvas.height - padding - barHeight;
+
+                productivityChartCtx.fillStyle = 'var(--primary-color)';
+                productivityChartCtx.fillRect(x, y, barWidth, barHeight);
+
+                // Draw values
+                productivityChartCtx.fillStyle = 'var(--text-color)';
+                productivityChartCtx.textAlign = 'center';
+                productivityChartCtx.font = '10px Inter';
+                productivityChartCtx.fillText(completionData[i], x + barWidth / 2, y - 5);
+
+                // Draw labels
+                productivityChartCtx.fillText(labels[i], x + barWidth / 2, productivityChartCanvas.height - padding + 15);
+            }
+
+            // Draw Y-axis line
+            productivityChartCtx.strokeStyle = 'var(--border-color)';
+            productivityChartCtx.beginPath();
+            productivityChartCtx.moveTo(padding, padding);
+            productivityChartCtx.lineTo(padding, productivityChartCanvas.height - padding);
+            productivityChartCtx.stroke();
+
+            // Draw X-axis line
+            productivityChartCtx.beginPath();
+            productivityChartCtx.moveTo(padding, productivityChartCanvas.height - padding);
+            productivityChartCtx.lineTo(productivityChartCanvas.width - padding, productivityChartCanvas.height - padding);
+            productivityChartCtx.stroke();
+        }
+
+        // Event Listeners for Tasks
+        addTaskBtn.addEventListener('click', addTask);
+        taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+        applySuggestionBtn.addEventListener('click', recommendTaskPriority);
+        loadTaskTemplateBtn.addEventListener('click', loadTaskTemplate);
+
+        taskList.addEventListener('click', (e) => {
+            const target = e.target;
+            const index = parseInt(target.dataset.index);
+
+            if (target.classList.contains('toggle-task-btn')) {
+                toggleTaskCompletion(index);
+            } else if (target.classList.contains('delete-task-btn')) {
+                deleteTask(index);
+            }
+        });
+
+        // --- Budget Tracking ---
+        const balanceSpan = document.getElementById('balance');
+        const transactionDescriptionInput = document.getElementById('transaction-description');
+        const transactionAmountInput = document.getElementById('transaction-amount');
+        const transactionCategoryInput = document.getElementById('transaction-category');
+        const addIncomeBtn = document.getElementById('add-income-btn');
+        const addExpenseBtn = document.getElementById('add-expense-btn');
+        const transactionList = document.getElementById('transaction-list');
+        const budgetGoalCategoryInput = document.getElementById('budget-goal-category');
+        const budgetGoalAmountInput = document.getElementById('budget-goal-amount');
+        const setBudgetGoalBtn = document.getElementById('set-budget-goal-btn');
+        const budgetGoalsList = document.getElementById('budget-goals-list');
+        const spendingInsightsList = document.getElementById('spending-insights-list');
+        const spendingRecommendation = document.getElementById('spending-recommendation');
+        const budgetChartCanvas = document.getElementById('budget-chart');
+        const budgetChartCtx = budgetChartCanvas.getContext('2d');
+
+        let transactions = []; // Array to store transaction objects
+        let budgetGoals = {}; // Object to store budget goals by category { 'category': { amount: X, timestamp: Y } }
+
+        /**
+         * Calculates the current balance from the transactions array.
+         * @returns {number} The current balance.
+         */
+        function calculateBalance() {
+            return transactions.reduce((total, transaction) => total + transaction.amount, 0);
+        }
+
+        /**
+         * Renders the transactions list and updates the balance in the UI.
+         */
+        function renderBudget() {
+            transactionList.innerHTML = ''; // Clear existing transactions
+
+            if (transactions.length === 0) {
+                const li = document.createElement('li');
+                li.className = 'text-gray-500 italic text-center';
+                li.textContent = 'No transactions yet. Add income or expenses!';
+                transactionList.appendChild(li);
+            }
+
+            transactions.forEach((transaction, index) => {
+                const li = document.createElement('li');
+                const amountClass = transaction.amount >= 0 ? 'text-green-600' : 'text-red-600';
+                const transactionDate = new Date(transaction.timestamp).toLocaleDateString();
+                li.className = 'flex items-center justify-between p-3 border-b border-gray-200 last:border-b-0';
+                li.innerHTML = `
+                    <div class="flex-grow">
+                        <span>${transaction.description} (${transaction.category || 'N/A'})</span>
+                        <span class="block text-xs text-gray-400">${transactionDate}</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="${amountClass}">€${transaction.amount.toFixed(2)}</span>
+                        <button class="btn btn-danger text-sm delete-transaction-btn" data-index="${index}">Delete</button>
+                    </div>
+                `;
+                transactionList.appendChild(li);
+            });
+
+            const currentBalance = calculateBalance();
+            balanceSpan.textContent = `€${currentBalance.toFixed(2)}`;
+            balanceSpan.className = `font-bold ${currentBalance >= 0 ? 'balance-positive' : 'balance-negative'}`;
+
+            renderBudgetGoals();
+            updateSpendingInsights();
+            recommendSpendingAdjustments();
+            drawBudgetChart();
+            renderDashboard(); // Update dashboard after budget changes
+        }
+
+        /**
+         * Adds a new transaction (income or expense) to the transactions array.
+         * @param {string} type - 'income' or 'expense'.
+         */
+        function addTransaction(type) {
+            const description = transactionDescriptionInput.value.trim();
+            let amount = parseFloat(transactionAmountInput.value);
+            const category = transactionCategoryInput.value.trim();
+
+            if (description && !isNaN(amount) && amount !== 0) {
+                if (type === 'expense') {
+                    amount = -Math.abs(amount); // Ensure expense is negative
+                } else {
+                    amount = Math.abs(amount); // Ensure income is positive
+                }
+                transactions.push({
+                    description: description,
+                    amount: amount,
+                    category: category,
+                    timestamp: new Date().toISOString()
+                });
+                saveData('transactions', transactions);
+                renderBudget();
+                transactionDescriptionInput.value = '';
+                transactionAmountInput.value = '';
+                transactionCategoryInput.value = '';
+            } else {
+                console.log("Please enter a valid description and amount.");
+            }
+        }
+
+        /**
+         * Deletes a transaction from the transactions array.
+         * @param {number} index - The index of the transaction to delete.
+         */
+        function deleteTransaction(index) {
+            if (transactions[index]) {
+                transactions.splice(index, 1);
+                saveData('transactions', transactions);
+                renderBudget();
+            }
+        }
+
+        /**
+         * Sets a monthly budget goal for a given category.
+         */
+        function setBudgetGoal() {
+            const category = budgetGoalCategoryInput.value.trim();
+            const amount = parseFloat(budgetGoalAmountInput.value);
+
+            if (category && !isNaN(amount) && amount > 0) {
+                budgetGoals[category.toLowerCase()] = { amount: amount, timestamp: new Date().toISOString() };
+                saveData('budgetGoals', budgetGoals);
+                renderBudget(); // Re-render to update goals and insights
+                budgetGoalCategoryInput.value = '';
+                budgetGoalAmountInput.value = '';
+            } else {
+                console.log("Please enter a valid category and a positive amount for the budget goal.");
+            }
+        }
+
+        /**
+         * Renders the list of budget goals.
+         */
+        function renderBudgetGoals() {
+            budgetGoalsList.innerHTML = '';
+            const goalsArray = Object.entries(budgetGoals);
+            if (goalsArray.length === 0) {
+                budgetGoalsList.innerHTML = '<li>No budget goals set.</li>';
+                return;
+            }
+            goalsArray.forEach(([category, goal]) => {
+                const li = document.createElement('li');
+                li.className = 'flex justify-between items-center py-1';
+                li.innerHTML = `
+                    <span>${category.charAt(0).toUpperCase() + category.slice(1)}: €${goal.amount.toFixed(2)}</span>
+                    <button class="btn btn-danger text-xs p-1 delete-budget-goal-btn" data-category="${category}">Delete</button>
+                `;
+                budgetGoalsList.appendChild(li);
+            });
+        }
+
+        /**
+         * Deletes a budget goal.
+         * @param {string} category - The category of the goal to delete.
+         */
+        function deleteBudgetGoal(category) {
+            delete budgetGoals[category];
+            saveData('budgetGoals', budgetGoals);
+            renderBudget();
+        }
+
+        /**
+         * Updates spending insights based on categories.
+         */
+        function updateSpendingInsights() {
+            spendingInsightsList.innerHTML = '';
+            const monthlySpending = {}; // { category: total_spent_this_month }
+            const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM
+
+            transactions.forEach(t => {
+                const transactionMonth = new Date(t.timestamp).toISOString().slice(0, 7);
+                if (transactionMonth === currentMonth && t.amount < 0) { // Only expenses for current month
+                    const category = (t.category || 'Uncategorized').toLowerCase();
+                    monthlySpending[category] = (monthlySpending[category] || 0) + Math.abs(t.amount);
+                }
+            });
+
+            if (Object.keys(monthlySpending).length === 0) {
+                spendingInsightsList.innerHTML = '<li>No expenses this month.</li>';
+                return;
+            }
+
+            for (const category in monthlySpending) {
+                const spent = monthlySpending[category];
+                const goal = budgetGoals[category] ? budgetGoals[category].amount : null;
+                let insightText = `${category.charAt(0).toUpperCase() + category.slice(1)}: €${spent.toFixed(2)}`;
+
+                if (goal !== null) {
+                    const remaining = goal - spent;
+                    if (remaining > 0) {
+                        insightText += ` (Goal: €${goal.toFixed(2)}, Remaining: €${remaining.toFixed(2)})`;
+                    } else {
+                        insightText += ` (Goal: €${goal.toFixed(2)}, Over by: €${Math.abs(remaining).toFixed(2)}) <span class="text-red-500">⚠</span>`;
+                    }
+                }
+                const li = document.createElement('li');
+                li.textContent = insightText;
+                spendingInsightsList.appendChild(li);
+            }
+        }
+
+        /**
+         * Provides spending recommendations based on budget goals and spending patterns.
+         */
+        function recommendSpendingAdjustments() {
+            let recommendation = "No specific recommendations at this time.";
+            const currentMonth = new Date().toISOString().slice(0, 7);
+            const monthlySpending = {};
+
+            transactions.forEach(t => {
+                const transactionMonth = new Date(t.timestamp).toISOString().slice(0, 7);
+                if (transactionMonth === currentMonth && t.amount < 0) {
+                    const category = (t.category || 'Uncategorized').toLowerCase();
+                    monthlySpending[category] = (monthlySpending[category] || 0) + Math.abs(t.amount);
+                }
+            });
+
+            let overBudgetCategories = [];
+            let totalOverBudget = 0;
+
+            for (const category in budgetGoals) {
+                const goal = budgetGoals[category].amount;
+                const spent = monthlySpending[category] || 0;
+                if (spent > goal) {
+                    overBudgetCategories.push({ category: category, over: spent - goal });
+                    totalOverBudget += (spent - goal);
+                }
+            }
+
+            if (overBudgetCategories.length > 0) {
+                overBudgetCategories.sort((a, b) => b.over - a.over); // Sort by most over budget
+                const topCategory = overBudgetCategories[0].category;
+                recommendation = `You are over budget in ${topCategory} by €${overBudgetCategories[0].over.toFixed(2)}. Consider cutting back here.`;
+                if (overBudgetCategories.length > 1) {
+                    recommendation += ` Also, check spending in ${overBudgetCategories[1].category}.`;
+                }
+            } else {
+                const totalIncome = transactions.filter(t => t.amount > 0 && new Date(t.timestamp).toISOString().slice(0, 7) === currentMonth).reduce((sum, t) => sum + t.amount, 0);
+                const totalExpense = transactions.filter(t => t.amount < 0 && new Date(t.timestamp).toISOString().slice(0, 7) === currentMonth).reduce((sum, t) => sum + Math.abs(t.amount), 0);
+
+                if (totalIncome > 0 && totalExpense / totalIncome > 0.8) { // If spending more than 80% of income
+                    recommendation = "Your expenses are high compared to your income this month. Look for areas to save.";
+                } else if (transactions.length === 0) {
+                    recommendation = "Start by setting some monthly budget goals for categories like 'Food' or 'Entertainment'!";
+                }
+            }
+            spendingRecommendation.textContent = recommendation;
+        }
+
+
+        /**
+         * Draws the budget chart (monthly income vs expenses).
+         */
+        function drawBudgetChart() {
+            budgetChartCtx.clearRect(0, 0, budgetChartCanvas.width, budgetChartCanvas.height);
+            const chartContainer = budgetChartCanvas.parentElement;
+            budgetChartCanvas.width = chartContainer.clientWidth;
+            budgetChartCanvas.height = chartContainer.clientHeight;
+
+            const monthsToShow = 6;
+            const monthlyData = {}; // { YYYY-MM: { income: X, expense: Y } }
+
+            transactions.forEach(t => {
+                const month = new Date(t.timestamp).toISOString().slice(0, 7);
+                if (!monthlyData[month]) {
+                    monthlyData[month] = { income: 0, expense: 0 };
+                }
+                if (t.amount > 0) {
+                    monthlyData[month].income += t.amount;
+                } else {
+                    monthlyData[month].expense += Math.abs(t.amount);
+                }
+            });
+
+            const currentMonth = new Date();
+            const labels = [];
+            const incomes = [];
+            const expenses = [];
+            let maxVal = 0;
+
+            for (let i = monthsToShow - 1; i >= 0; i--) {
+                const d = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - i, 1);
+                const monthStr = d.toISOString().slice(0, 7);
+                labels.push(d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }));
+
+                const data = monthlyData[monthStr] || { income: 0, expense: 0 };
+                incomes.push(data.income);
+                expenses.push(data.expense);
+                maxVal = Math.max(maxVal, data.income, data.expense);
+            }
+
+            const padding = 30;
+            const chartWidth = budgetChartCanvas.width - 2 * padding;
+            const chartHeight = budgetChartCanvas.height - 2 * padding;
+            const barGroupWidth = chartWidth / monthsToShow;
+            const barWidth = barGroupWidth * 0.4; // Two bars per group
+
+            // Ensure maxVal is at least 1 for scaling to avoid division by zero
+            maxVal = Math.max(maxVal, 1);
+
+            // Draw bars
+            for (let i = 0; i < monthsToShow; i++) {
+                // Income bar
+                const incomeBarHeight = (incomes[i] / maxVal) * chartHeight;
+                let xIncome = padding + i * barGroupWidth + (barGroupWidth - barWidth * 2) / 2;
+                let yIncome = budgetChartCanvas.height - padding - incomeBarHeight;
+                budgetChartCtx.fillStyle = 'var(--positive-color)';
+                budgetChartCtx.fillRect(xIncome, yIncome, barWidth, incomeBarHeight);
+
+                // Expense bar
+                const expenseBarHeight = (expenses[i] / maxVal) * chartHeight;
+                let xExpense = xIncome + barWidth + 5; // Add a small gap between bars
+                let yExpense = budgetChartCanvas.height - padding - expenseBarHeight;
+                budgetChartCtx.fillStyle = 'var(--negative-color)';
+                budgetChartCtx.fillRect(xExpense, yExpense, barWidth, expenseBarHeight);
+
+                // Labels for month
+                budgetChartCtx.fillStyle = 'var(--text-color)';
+                budgetChartCtx.textAlign = 'center';
+                budgetChartCtx.font = '10px Inter';
+                budgetChartCtx.fillText(labels[i], padding + i * barGroupWidth + barGroupWidth / 2, budgetChartCanvas.height - padding + 15);
+            }
+
+            // Draw Y-axis line
+            budgetChartCtx.strokeStyle = 'var(--border-color)';
+            budgetChartCtx.beginPath();
+            budgetChartCtx.moveTo(padding, padding);
+            budgetChartCtx.lineTo(padding, budgetChartCanvas.height - padding);
+            budgetChartCtx.stroke();
+
+            // Draw X-axis line
+            budgetChartCtx.beginPath();
+            budgetChartCtx.moveTo(padding, budgetChartCanvas.height - padding);
+            budgetChartCtx.lineTo(budgetChartCanvas.width - padding, budgetChartCanvas.height - padding);
+            budgetChartCtx.stroke();
+
+            // Legend
+            budgetChartCtx.fillStyle = 'var(--positive-color)';
+            budgetChartCtx.fillRect(budgetChartCanvas.width - 80, 15, 10, 10);
+            budgetChartCtx.fillStyle = 'var(--text-color)';
+            budgetChartCtx.fillText('Income', budgetChartCanvas.width - 45, 25);
+
+            budgetChartCtx.fillStyle = 'var(--negative-color)';
+            budgetChartCtx.fillRect(budgetChartCanvas.width - 80, 35, 10, 10);
+            budgetChartCtx.fillStyle = 'var(--text-color)';
+            budgetChartCtx.fillText('Expense', budgetChartCanvas.width - 45, 45);
+        }
+
+        // Event Listeners for Budget
+        addIncomeBtn.addEventListener('click', () => addTransaction('income'));
+        addExpenseBtn.addEventListener('click', () => addTransaction('expense'));
+        setBudgetGoalBtn.addEventListener('click', setBudgetGoal);
+
+        transactionList.addEventListener('click', (e) => {
+            const target = e.target;
+            if (target.classList.contains('delete-transaction-btn')) {
+                const index = parseInt(target.dataset.index);
+                deleteTransaction(index);
+            }
+        });
+        budgetGoalsList.addEventListener('click', (e) => {
+            const target = e.target;
+            if (target.classList.contains('delete-budget-goal-btn')) {
+                const category = target.dataset.category;
+                deleteBudgetGoal(category);
+            }
+        });
+
+
+        // --- Note-taking ---
+        const noteTitleInput = document.getElementById('note-title');
+        const noteTagsInput = document.getElementById('note-tags');
+        const noteCategoryInput = document.getElementById('note-category');
+        const noteContentInput = document.getElementById('note-content');
+        const saveNoteBtn = document.getElementById('save-note-btn');
+        const noteTemplateSelect = document.getElementById('note-template-select');
+        const loadNoteTemplateBtn = document.getElementById('load-note-template-btn');
+        const noteSearchInput = document.getElementById('note-search');
+        const searchResultsList = document.getElementById('search-results-list');
+        const relatedNotesList = document.getElementById('related-notes-list');
+        const noteList = document.getElementById('note-list');
+
+        let notes = []; // Array to store note objects
+
+        const noteTemplates = {
+            'meeting-notes': {
+                title: 'Meeting Notes',
+                content: '# Meeting Title\n\n**Date:** ' + new Date().toLocaleDateString() + '\n\n## Attendees:\n- \n\n## Agenda:\n- \n\n## Discussion Points:\n- \n\n## Action Items:\n- [ ] Task 1\n- [ ] Task 2',
+                tags: 'meeting,work',
+                category: 'Work'
+            },
+            'idea-brainstorm': {
+                title: 'New Idea Brainstorm',
+                content: '# Idea Title\n\n**Date:** ' + new Date().toLocaleDateString() + '\n\n## Concepts:\n- \n\n## Benefits:\n- \n\n## Challenges:\n- \n\n## Next Steps:\n- ',
+                tags: 'idea,brainstorm',
+                category: 'Personal'
+            },
+            'daily-journal': {
+                title: 'Daily Journal Entry',
+                content: '# ' + new Date().toLocaleDateString() + ' Journal\n\n## Today\'s Focus:\n\n## What went well:\n\n## Challenges:\n\n## Learnings:',
+                tags: 'journal,daily',
+                category: 'Personal'
+            }
+        };
+
+        /**
+         * Basic Markdown parser (for display only).
+         * @param {string} markdownText - The markdown string.
+         * @returns {string} HTML string.
+         */
+        function parseMarkdown(markdownText) {
+            let html = markdownText
+                .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+                .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+                .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+                .replace(/^\* (.*$)/gim, '<li>$1</li>')
+                .replace(/^\- (.*$)/gim, '<li>$1</li>')
+                .replace(/^\d+\. (.*$)/gim, '<li>$1</li>')
+                .replace(/\*\*(.*)\*\*/gim, '<strong>$1</strong>')
+                .replace(/__(.*)__/gim, '<u>$1</u>')
+                .replace(/\*(.*)\*/gim, '<em>$1</em>')
+                .replace(/_(.*)_/gim, '<em>$1</em>')
+                .replace(/```(.*?)```/gims, '<pre>$1</pre>')
+                .replace(/`(.*?)`/gim, '<code>$1</code>')
+                .replace(/^> (.*$)/gim, '<blockquote>$1</blockquote>');
+
+
+            html = html.replace(/<li>(.*?)<\/li>/g, '<ul><li>$1</li></ul>'); // Wrap list items
+
+            // Replace newlines with <br> for simple paragraph breaks
+            html = html.replace(/\n\n/g, '<p></p>').replace(/\n/g, '<br>');
+
+            return html;
+        }
+
+
+        /**
+         * Renders the notes list in the UI.
+         */
+        function renderNotes() {
+            noteList.innerHTML = ''; // Clear existing notes
+            if (notes.length === 0) {
+                const li = document.createElement('li');
+                li.className = 'text-gray-500 italic text-center';
+                li.textContent = 'No notes yet. Start writing one!';
+                noteList.appendChild(li);
+                return;
+            }
+
+            notes.forEach((note, index) => {
+                const li = document.createElement('li');
+                li.className = `p-4 border border-gray-200 rounded-md mb-2`;
+                li.innerHTML = `
+                    <h3 class="text-xl font-semibold mb-2">${note.title || 'Untitled Note'}</h3>
+                    <div class="markdown-content text-gray-700 max-h-40 overflow-y-auto mb-2">${parseMarkdown(note.content)}</div>
+                    <p class="text-sm text-gray-500">Tags: ${note.tags.join(', ')} | Category: ${note.category || 'N/A'}</p>
+                    <p class="text-xs text-gray-400 mb-2">${new Date(note.timestamp).toLocaleString()}</p>
+                    <div class="flex space-x-2">
+                        <button class="btn btn-secondary text-sm edit-note-btn" data-index="${index}">Edit</button>
+                        <button class="btn btn-danger text-sm delete-note-btn" data-index="${index}">Delete</button>
+                    </div>
+                `;
+                noteList.appendChild(li);
+            });
+            renderDashboard(); // Update dashboard after notes change
+        }
+
+        /**
+         * Saves the current note content to localStorage.
+         */
+        function saveNote() {
+            const title = noteTitleInput.value.trim();
+            const content = noteContentInput.value.trim();
+            const tags = noteTagsInput.value.split(',').map(tag => tag.trim()).filter(tag => tag !== '');
+            const category = noteCategoryInput.value.trim();
+
+            if (content) {
+                const newNote = {
+                    id: Date.now(),
+                    title: title,
+                    content: content,
+                    tags: tags,
+                    category: category,
+                    timestamp: new Date().toISOString()
+                };
+                notes.push(newNote);
+                saveData('notes', notes);
+                renderNotes();
+                // Clear input fields
+                noteTitleInput.value = '';
+                noteContentInput.value = '';
+                noteTagsInput.value = '';
+                noteCategoryInput.value = '';
+                console.log("Note saved!");
+            }
+        }
+
+        /**
+         * Loads a note into the editor for editing.
+         * @param {number} index - The index of the note to edit.
+         */
+        function editNote(index) {
+            const noteToEdit = notes[index];
+            if (noteToEdit) {
+                noteTitleInput.value = noteToEdit.title;
+                noteContentInput.value = noteToEdit.content;
+                noteTagsInput.value = noteToEdit.tags.join(', ');
+                noteCategoryInput.value = noteToEdit.category;
+
+                // Remove the old note after loading it into the editor
+                notes.splice(index, 1);
+                saveData('notes', notes);
+                renderNotes();
+                // User will then save it as a new note, effectively updating it.
+                // A more robust solution would be to edit in place but this is simpler for demo.
+            }
+        }
+
+        /**
+         * Deletes a note from the notes array.
+         * @param {number} index - The index of the note to delete.
+         */
+        function deleteNote(index) {
+            if (notes[index]) {
+                notes.splice(index, 1);
+                saveData('notes', notes);
+                renderNotes();
+            }
+        }
+
+        /**
+         * Loads a note template into the input fields.
+         */
+        function loadNoteTemplate() {
+            const templateKey = noteTemplateSelect.value;
+            if (templateKey && noteTemplates[templateKey]) {
+                const template = noteTemplates[templateKey];
+                noteTitleInput.value = template.title;
+                noteContentInput.value = template.content;
+                noteTagsInput.value = template.tags;
+                noteCategoryInput.value = template.category;
+            }
+        }
+
+        /**
+         * Searches notes by title, content, tags, or category.
+         */
+        function searchNotes() {
+            const query = noteSearchInput.value.toLowerCase().trim();
+            searchResultsList.innerHTML = '';
+
+            if (query === '') {
+                relatedNotesList.innerHTML = '<li>No related notes.</li>'; // Reset related notes if search cleared
+                return;
+            }
+
+            const results = notes.filter(note =>
+                (note.title && note.title.toLowerCase().includes(query)) ||
+                (note.content && note.content.toLowerCase().includes(query)) ||
+                (note.tags && note.tags.some(tag => tag.toLowerCase().includes(query))) ||
+                (note.category && note.category.toLowerCase().includes(query))
+            );
+
+            if (results.length === 0) {
+                searchResultsList.innerHTML = '<li>No search results found.</li>';
+            } else {
+                results.forEach(note => {
+                    const li = document.createElement('li');
+                    li.className = 'py-1 border-b border-gray-200 last:border-b-0';
+                    li.textContent = `${note.title || 'Untitled Note'} - ${note.content.substring(0, 50)}...`;
+                    searchResultsList.appendChild(li);
+                });
+            }
+            // Use search results to also populate "related notes"
+            displayRelatedNotes(query);
+        }
+
+        /**
+         * Suggests related notes based on a given context (e.g., search query or current note keywords).
+         * For simplicity, this uses the last search query or a fixed list.
+         */
+        function displayRelatedNotes(contextQuery = '') {
+            relatedNotesList.innerHTML = '';
+            const query = contextQuery.toLowerCase().trim();
+
+            if (query === '') {
+                 relatedNotesList.innerHTML = '<li>No related notes.</li>';
+                 return;
+            }
+
+            const related = notes.filter(note =>
+                (note.title && note.title.toLowerCase().includes(query)) ||
+                (note.content && note.content.toLowerCase().includes(query)) ||
+                (note.tags && note.tags.some(tag => tag.toLowerCase().includes(query))) ||
+                (note.category && note.category.toLowerCase().includes(query))
+            ).slice(0, 3); // Show top 3 related notes
+
+            if (related.length === 0) {
+                relatedNotesList.innerHTML = '<li>No related notes found for this context.</li>';
+            } else {
+                related.forEach(note => {
+                    const li = document.createElement('li');
+                    li.textContent = `${note.title || 'Untitled Note'}`;
+                    relatedNotesList.appendChild(li);
+                });
+            }
+        }
+
+
+        // Event Listeners for Notes
+        saveNoteBtn.addEventListener('click', saveNote);
+        loadNoteTemplateBtn.addEventListener('click', loadNoteTemplate);
+        noteSearchInput.addEventListener('input', searchNotes); // Real-time search
+
+        noteList.addEventListener('click', (e) => {
+            const target = e.target;
+            const index = parseInt(target.dataset.index);
+
+            if (target.classList.contains('edit-note-btn')) {
+                editNote(index);
+            } else if (target.classList.contains('delete-note-btn')) {
+                deleteNote(index);
+            }
+        });
+
+
+        // --- Habit Tracker (Bonus Feature) ---
+        const habitInput = document.getElementById('habit-input');
+        const addHabitBtn = document.getElementById('add-habit-btn');
+        const habitList = document.getElementById('habit-list');
+
+        let habits = []; // Array to store habit objects
+
+        /**
+         * Renders the habits list in the UI.
+         */
+        function renderHabits() {
+            habitList.innerHTML = ''; // Clear existing habits
+            if (habits.length === 0) {
+                const li = document.createElement('li');
+                li.className = 'text-gray-500 italic text-center';
+                li.textContent = 'No habits yet. Start tracking a new one!';
+                habitList.appendChild(li);
+                return;
+            }
+
+            const today = new Date().toISOString().slice(0, 10); //YYYY-MM-DD
+            habits.forEach((habit, index) => {
+                const isCompletedToday = habit.completedDates.includes(today);
+                const li = document.createElement('li');
+                li.className = `flex items-center justify-between p-3 border-b border-gray-200 last:border-b-0 ${isCompletedToday ? 'completed' : ''}`;
+                li.innerHTML = `
+                    <span class="flex-grow">${habit.text}</span>
+                    <div class="flex space-x-2 ml-4">
+                        <button class="btn btn-secondary text-sm toggle-habit-btn" data-index="${index}">
+                            ${isCompletedToday ? 'Unmark' : 'Mark Done'}
+                        </button>
+                        <button class="btn btn-danger text-sm delete-habit-btn" data-index="${index}">Delete</button>
+                    </div>
+                `;
+                habitList.appendChild(li);
+            });
+        }
+
+        /**
+         * Adds a new habit.
+         */
+        function addHabit() {
+            const habitText = habitInput.value.trim();
+            if (habitText) {
+                habits.push({ text: habitText, completedDates: [] }); // Store dates completed
+                saveData('habits', habits);
+                renderHabits();
+                habitInput.value = '';
+            }
+        }
+
+        /**
+         * Toggles the completion status of a habit for today.
+         * @param {number} index - The index of the habit to toggle.
+         */
+        function toggleHabitCompletion(index) {
+            if (habits[index]) {
+                const today = new Date().toISOString().slice(0, 10); //YYYY-MM-DD
+                const dateIndex = habits[index].completedDates.indexOf(today);
+
+                if (dateIndex > -1) {
+                    // Already completed today, unmark it
+                    habits[index].completedDates.splice(dateIndex, 1);
+                } else {
+                    // Not completed today, mark it
+                    habits[index].completedDates.push(today);
+                }
+                saveData('habits', habits);
+                renderHabits();
+            }
+        }
+
+        /**
+         * Deletes a habit.
+         * @param {number} index - The index of the habit to delete.
+         */
+        function deleteHabit(index) {
+            if (habits[index]) {
+                habits.splice(index, 1);
+                saveData('habits', habits);
+                renderHabits();
+            }
+        }
+
+        // Event Listeners for Habits
+        addHabitBtn.addEventListener('click', addHabit);
+        habitInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addHabit();
+            }
+        });
+
+        habitList.addEventListener('click', (e) => {
+            const target = e.target;
+            const index = parseInt(target.dataset.index);
+
+            if (target.classList.contains('toggle-habit-btn')) {
+                toggleHabitCompletion(index);
+            } else if (target.classList.contains('delete-habit-btn')) {
+                deleteHabit(index);
+            }
+        });
+
+        // --- Initial Load ---
+        /**
+         * Initializes the application by loading data from localStorage and rendering UI.
+         */
+        function initializeApp() {
+            // Load tasks
+            tasks = loadData('tasks', []);
+            renderTasks();
+
+            // Load transactions and budget goals
+            transactions = loadData('transactions', []);
+            budgetGoals = loadData('budgetGoals', {});
+            renderBudget();
+
+            // Load notes
+            notes = loadData('notes', []);
+            renderNotes();
+
+            // Load habits
+            habits = loadData('habits', []);
+            renderHabits();
+
+            // Initial dashboard render
+            renderDashboard();
+
+            // Re-render charts on window resize
+            window.addEventListener('resize', () => {
+                drawProductivityChart();
+                drawBudgetChart();
+            });
+        }
+
+        // Initialize the app when the DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+</body>
+</html>
